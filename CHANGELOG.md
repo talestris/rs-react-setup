@@ -53,3 +53,11 @@
 - **Decision & justification:** Implements the testing-strategy decision — assert user-visible behavior (typing shows text), robust to internal renames.
 - **Concepts explained:** render (jsdom, no browser), role-based queries, async `userEvent`, jest-dom `toHaveValue`.
 - **Result:** Coverage 100% (statements/lines/functions), 2 tests pass, lint/format clean → CI coverage threshold met.
+
+## 2026-12-14 — SearchBar: form + submit + accessible label
+
+- **Did:** Student wrapped the controlled input in `<form onSubmit>` with a submit button and accessible `<label htmlFor>` + `id`; `handleSubmit` typed `SubmitEvent<HTMLFormElement>` with `preventDefault()`. Fetch to be wired in Feature 3.
+- **Options considered:** Form structure per Feature 2; controlled input already decided in planning.
+- **Decision & justification:** Implements Feature 2 (layout/search) — form gives submit-on-Enter + button; label gives accessibility.
+- **Concepts explained:** Form `onSubmit` vs button click; `preventDefault` (no page reload in SPA); commit type `feat` vs `refactor`.
+- **TODO:** `UnitsToggle`; wire fetch (Feature 3).
