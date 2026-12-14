@@ -30,3 +30,10 @@
 - **Decision & justification:** Implements the planning decision — query local to `SearchBar`: «раз читает и меняет только этот компонент — то и состояние в нём же должно жить».
 - **Concepts explained:** Controlled input (`value` reads state, `onChange` updates via `e.target.value`); JSX vs HTML (`htmlFor`, `className`); assistant reads the saved file from disk.
 - **TODO:** Render `<SearchBar />` in `App`, verify via `pnpm dev`; then form + `onSubmit` + units toggle. Style polish: self-closing `<input />`, remove unnecessary fragment.
+
+## 2026-12-14 — Note: merged latest template changes
+
+- **Did:** Added remote `template` (rolling-scopes-school/rs-react-setup), merged `template/functional-components` with `--allow-unrelated-histories`. Incoming: coverage `include: ['src/**/*.{js,jsx,ts,tsx}']` fix (count untested src files) + coaching-skills YAML frontmatter fixes.
+- **Conflicts resolved:** skills → template version; `CHANGELOG.md` / `src/App.tsx` → student work preserved; `vite.config.ts` → student `server` block + template coverage `include` combined.
+- **Verified:** harness intact; lint / format / test / build green.
+- **TODO:** SearchBar behavior test still needed for coverage (`onChange` uncovered, 75% < 80%) — the template merge does not fix this.
