@@ -73,3 +73,12 @@
 ## 2026-12-14 — Note: weather field naming (`temp`)
 
 - **Decision & justification:** Student keeps `temp` rather than the spec's example `tempC`: «у нас две метрические системы, не только Цельсий, поэтому логичнее просто temp». Admin confirmed (Discord) the interfaces are examples and may be changed. Stored `temp` is in the location's `units`; refetch uses the stored per-location units.
+
+## 2026-12-15 — locationsReducer implemented + unit tests (student-authored)
+
+- **Did:** Student wrote `src/state/locationsReducer.ts` (pure, immutable, exhaustive switch over `LocationsAction`; duplicate-guard on add) and `locationsReducer.test.ts` (6 tests: add/immutability, duplicate, remove, fetch start/success/error). Fixed a test assertion typo (`.status` → `.error`).
+- **Options considered:** Implements the `useReducer` decision; reducer kept in a separate module for isolated testing.
+- **Decision & justification:** Pure reducer in its own file so it is unit-testable without React (per the testing-strategy decision).
+- **Concepts explained:** Immutable updates (spread/filter/map); exhaustive discriminated-union switch; isolated reducer tests.
+- **Result:** Reducer 100% statement coverage; 8 tests pass overall. Overall coverage 77.77% (<80%) — new `SearchBar` submit + `UnitsToggle` code still needs behavior tests.
+- **TODO:** Behavior tests for `SearchBar` submit + `UnitsToggle`; `useLocalStorage`; wire fetch via `useEffect`.
