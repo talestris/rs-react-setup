@@ -61,3 +61,15 @@
 - **Decision & justification:** Implements Feature 2 (layout/search) — form gives submit-on-Enter + button; label gives accessibility.
 - **Concepts explained:** Form `onSubmit` vs button click; `preventDefault` (no page reload in SPA); commit type `feat` vs `refactor`.
 - **TODO:** `UnitsToggle`; wire fetch (Feature 3).
+
+## 2026-12-14 — State tool for SavedLocations collection: useReducer
+
+- **Did:** Decided the state tool for the saved-locations collection + per-item fetch lifecycle. Student also created `src/types/weather.ts` (Units, Status, WeatherData, SavedLocation, LocationsAction discriminated union) and `UnitsToggle`, wired into `SearchBar` (with `onSearch` callback up).
+- **Options considered:** `useState` vs `useReducer`. Criteria: consistency of add/remove/refetch as the collection changes; expressing each item's idle→loading→success/error lifecycle; unit-testing the update logic in isolation. Reading: `docs/hooks.md` → useState / useReducer.
+- **Decision & justification:** `useReducer` — «у каждого элемента коллекции есть собственный жизненный цикл (idle/loading и т.д.), и есть несколько взаимосвязанных операций (добавление/удаление/обновление/результат или ошибка). useReducer эти переходы собирает в одной функции, и эту функцию легко покрыть изолированными юнит-тестами».
+- **Concepts explained:** Reducer as pure `(state, action) → state`; discriminated-union actions; isolated reducer unit tests (no React/DOM).
+- **TODO:** Implement reducer + unit tests; fix `requestIdd` typo; `useLocalStorage` persistence (custom-hook decision); wire fetch via `useEffect`.
+
+## 2026-12-14 — Note: weather field naming (`temp`)
+
+- **Decision & justification:** Student keeps `temp` rather than the spec's example `tempC`: «у нас две метрические системы, не только Цельсий, поэтому логичнее просто temp». Admin confirmed (Discord) the interfaces are examples and may be changed. Stored `temp` is in the location's `units`; refetch uses the stored per-location units.
