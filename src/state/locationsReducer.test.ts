@@ -11,7 +11,7 @@ const mockLocation: SavedLocation = {
   status: 'idle',
 };
 
-describe('locationsReducer', () => {
+describe('locationsReducer: ADD_LOCATION and REMOVE_LOCATION', () => {
   it('adds a new location immutably', () => {
     const initialState: SavedLocation[] = [];
     const nextState = locationsReducer(initialState, {
@@ -42,7 +42,9 @@ describe('locationsReducer', () => {
 
     expect(nextState).toEqual([]);
   });
+});
 
+describe('locationsReducer: fetch lifecycle', () => {
   it('sets status to loading and clears error on FETCH_START', () => {
     const initialState: SavedLocation[] = [
       { ...mockLocation, status: 'error', error: 'Network error' },
@@ -78,5 +80,25 @@ describe('locationsReducer', () => {
 
     expect(nextState[0]?.status).toBe('error');
     expect(nextState[0]?.error).toBe('Failed to fetch');
+  });
+});
+
+describe('locationsReducer: targeted updates', () => {
+  it('updates only the targeted location when multiple locations exist', () => {
+    const secondLocation: SavedLocation = {
+      ...mockLocation,
+      id: '48.85-2.35-metric',
+      name: 'Paris',
+    };
+
+    const initialState: SavedLocation[] = [mockLocation, secondLocation];
+
+    const nextState = locationsReducer(initialState, {
+      type: 'FETCH_START',
+      payload: { id: mockLocation.id },
+    });
+
+    expect(nextState[0]?.status).toBe('loading');
+    expect(nextState[1]).toEqual(secondLocation);
   });
 });

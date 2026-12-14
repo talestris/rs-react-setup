@@ -82,3 +82,11 @@
 - **Concepts explained:** Immutable updates (spread/filter/map); exhaustive discriminated-union switch; isolated reducer tests.
 - **Result:** Reducer 100% statement coverage; 8 tests pass overall. Overall coverage 77.77% (<80%) — new `SearchBar` submit + `UnitsToggle` code still needs behavior tests.
 - **TODO:** Behavior tests for `SearchBar` submit + `UnitsToggle`; `useLocalStorage`; wire fetch via `useEffect`.
+
+## 2026-12-15 — Behavior tests: SearchBar submit + UnitsToggle; coverage 100%
+
+- **Did:** Student split reducer tests into top-level `describe`s (ADD/REMOVE, fetch lifecycle, targeted updates) to satisfy `max-lines-per-function`; added `SearchBar` submit tests (`vi.fn` mock, trim, empty/whitespace guard) and `UnitsToggle` test (combobox + `selectOptions`).
+- **Options considered:** Split into describes vs relax lint config for test files — chose split (no config change, better grouping).
+- **Decision & justification:** Separate top-level describes (nesting would not shorten the outer callback); behavior tests per the testing-strategy decision.
+- **Concepts explained:** `vi.fn` / `toHaveBeenCalledWith`; role-based queries (textbox, button, combobox); `userEvent.selectOptions`; `max-lines-per-function` counts `describe` callbacks.
+- **Result:** 12 tests pass, coverage 100% statements/lines/functions, lint clean → CI green.
