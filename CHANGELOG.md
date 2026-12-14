@@ -37,3 +37,19 @@
 - **Conflicts resolved:** skills → template version; `CHANGELOG.md` / `src/App.tsx` → student work preserved; `vite.config.ts` → student `server` block + template coverage `include` combined.
 - **Verified:** harness intact; lint / format / test / build green.
 - **TODO:** SearchBar behavior test still needed for coverage (`onChange` uncovered, 75% < 80%) — the template merge does not fix this.
+
+## 2026-12-14 — Testing strategy: behavior, not internals
+
+- **Did:** Decided the testing approach; first target: `SearchBar` controlled input (to cover `onChange` and reach coverage ≥80%).
+- **Options considered:** Test user-visible behavior vs implementation details. Criteria: test what matters to the user; robust to refactoring (renaming internals shouldn't break tests). Tools: RTL + `userEvent`. Reading: `docs/README.md` → Testing strategy (Vitest / RTL).
+- **Decision & justification:** Test behavior: «имеет смысл тестировать поведение пользователя, а не внутренности… тест не должен сломаться, если я переименую переменные внутри компонента». For `SearchBar`: input renders + user can type a location name.
+- **Concepts explained:** Behavior vs implementation testing; role-based queries; render → interact → assert.
+- **TODO:** Student writes `SearchBar.test.tsx`; verify coverage ≥80%.
+
+## 2026-12-14 — SearchBar behavior test (student-authored)
+
+- **Did:** Student wrote `src/SearchBar.test.tsx`: render → `getByRole('textbox')` → `await user.type(input, 'London')` → `expect(input).toHaveValue('London')`. Covers the `onChange` handler.
+- **Options considered:** Behavior vs implementation testing (decided above: behavior). Role-based query + `userEvent` per RTL guidance.
+- **Decision & justification:** Implements the testing-strategy decision — assert user-visible behavior (typing shows text), robust to internal renames.
+- **Concepts explained:** render (jsdom, no browser), role-based queries, async `userEvent`, jest-dom `toHaveValue`.
+- **Result:** Coverage 100% (statements/lines/functions), 2 tests pass, lint/format clean → CI coverage threshold met.
