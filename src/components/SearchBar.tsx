@@ -1,5 +1,5 @@
 import { type SubmitEvent, useState } from 'react';
-import type { Units } from './types/weather';
+import type { Units } from '../types/weather';
 import UnitsToggle from './UnitsToggle';
 
 interface SearchBarProps {

@@ -106,3 +106,12 @@
 - **Decision & justification:** Pure async API functions accepting `AbortSignal`, returning domain types; two-step geocode→weather.
 - **Concepts explained:** Open-Meteo endpoints/params; `AbortSignal` passed to `fetch`; WMO weather codes + fallback.
 - **TODO:** `App` search effect with `AbortController` + result state; handle `AbortError`; `WeatherCard`/`Loader`/`ErrorMessage` UI.
+
+## 2026-12-16 — Search fetch effect + weather display UI (student-authored)
+
+- **Did:** Student implemented the `App` search effect (`AbortController` + cleanup, `AbortError` ignored, `requestId` re-trigger, loading/success/error state) and `WeatherCard`/`Loader`/`ErrorMessage` (a11y roles `status`/`alert`; `WeatherCard` `onSave`/`isSaved` for Feature 4). Reorganized `SearchBar`/`UnitsToggle` into `src/components/`.
+- **Options considered:** Implements the `AbortController` cleanup decision; result state as separate `useState`; conditional render by status.
+- **Decision & justification:** Effect keyed on `SearchRequest` (`requestId` increments to re-trigger); abort stale requests; ignore `AbortError` to keep console clean.
+- **Concepts explained:** `useEffect` cleanup with `AbortController`; race-condition handling; `role=status`/`alert`; test colocation.
+- **Result:** Data fetches in dev (verified). Coverage 37% — new code needs tests (Loader/ErrorMessage/weatherCode/WeatherCard quick wins, then weatherApi/App with mocking).
+- **TODO:** Tests for new code (restore coverage ≥80%); SavedLocations collection UI; `useLocalStorage`; refetch; ErrorBoundary.
