@@ -115,3 +115,18 @@
 - **Concepts explained:** `useEffect` cleanup with `AbortController`; race-condition handling; `role=status`/`alert`; test colocation.
 - **Result:** Data fetches in dev (verified). Coverage 37% — new code needs tests (Loader/ErrorMessage/weatherCode/WeatherCard quick wins, then weatherApi/App with mocking).
 - **TODO:** Tests for new code (restore coverage ≥80%); SavedLocations collection UI; `useLocalStorage`; refetch; ErrorBoundary.
+
+## 2026-12-17 — Network mocking: Vitest built-in mocks + quick-win tests
+
+- **Did:** Decided the network-mocking approach; student wrote behavior tests for `Loader`, `ErrorMessage`, `weatherCode`, `WeatherCard` (incl. `rerender` for `isSaved`). Colocated component tests in `src/components/`.
+- **Options considered:** Vitest built-in mocks (`vi.mock`/`vi.fn`) vs MSW. Criteria: scenario coverage, extra dependencies, complexity. Reading: `docs/README.md` → Testing strategy (Vitest / RTL).
+- **Decision & justification:** Vitest built-in mocks — «встроенный Vitest закрывает все сценарии без лишних зависимостей».
+- **Concepts explained:** `vi.fn` / `vi.mock`; behavior tests for presentational components; `rerender` for prop changes; `prefer-tag-over-role` (`<output>` implicit status).
+- **TODO:** `weatherApi` tests (mock `fetch`) + `App` effect tests (mock API); restore coverage ≥80%.
+
+## 2026-12-17 — weatherApi + App effect tests; coverage 98.76%
+
+- **Did:** Student wrote `weatherApi.test.ts` (`vi.spyOn(globalThis,'fetch')`, chained `mockResolvedValueOnce`, success/not-found/error) and `App.test.tsx` search tests (`vi.mock` API module, `vi.mocked`, `findByRole` for success/error).
+- **Decision & justification:** Implements the Vitest-mocks decision; behavior tests with mocked network (no real requests).
+- **Result:** 26 tests pass; coverage 98.76% statements / 100% lines / 100% functions / 87.27% branches — all thresholds met.
+- **TODO:** Remove unused `findByRole` import (lint error); commit + push. Then SavedLocations UI, `useLocalStorage`, refetch, ErrorBoundary.
