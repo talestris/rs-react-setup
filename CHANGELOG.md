@@ -90,3 +90,19 @@
 - **Decision & justification:** Separate top-level describes (nesting would not shorten the outer callback); behavior tests per the testing-strategy decision.
 - **Concepts explained:** `vi.fn` / `toHaveBeenCalledWith`; role-based queries (textbox, button, combobox); `userEvent.selectOptions`; `max-lines-per-function` counts `describe` callbacks.
 - **Result:** 12 tests pass, coverage 100% statements/lines/functions, lint clean → CI green.
+
+## 2026-12-16 — useEffect cleanup for fetch: AbortController
+
+- **Did:** Decided the stale-request cleanup strategy for search + per-item refetch effects.
+- **Options considered:** Abort (`AbortController`) vs ignore-stale (boolean flag). Criteria: cancel the request vs ignore the response; prevent post-unmount / stale state updates; simplicity. Reading: `docs/hooks.md` → useEffect (react.dev cleanup).
+- **Decision & justification:** `AbortController` — «если пользователь быстро введёт два города подряд или закроет страницу, первый запрос может прийти позже второго и перезаписать актуальный результат. AbortController в функции очистки useEffect отменяет устаревший запрос и защищает от обновления состояния после размонтирования».
+- **Concepts explained:** Race condition (stale response overwrites newer); abort in cleanup; `AbortError` is intentional and must be caught/ignored (no false error, keep console clean).
+- **TODO:** Implement API module (Open-Meteo geocode + weather, accept `AbortSignal`) + `App` search effect with `AbortController`; handle `AbortError` gracefully.
+
+## 2026-12-16 — Open-Meteo API layer + weather-code mapping (student-authored)
+
+- **Did:** Student wrote `src/api/weatherApi.ts` (geocode + forecast, typed responses, `AbortSignal`, `response.ok` checks, human-readable errors, location-not-found handling, units→temperature_unit) and `src/utils/weatherCode.ts` (WMO code→description map + fallback). Corrected API subdomains (`api.open-meteo.com`, `geocoding-api.open-meteo.com`) and a string typo.
+- **Options considered:** API layer separated from React for testability/mocking (per fetch plan).
+- **Decision & justification:** Pure async API functions accepting `AbortSignal`, returning domain types; two-step geocode→weather.
+- **Concepts explained:** Open-Meteo endpoints/params; `AbortSignal` passed to `fetch`; WMO weather codes + fallback.
+- **TODO:** `App` search effect with `AbortController` + result state; handle `AbortError`; `WeatherCard`/`Loader`/`ErrorMessage` UI.
