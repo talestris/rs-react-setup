@@ -19,14 +19,22 @@ import react from '@vitejs/plugin-react';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    open: true,
+    host: '127.0.0.1',
+    port: 3000,
+  },
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: './vitest.setup.ts',
     css: true,
+    pool: 'vmThreads',
+    fileParallelism: false,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
+      include: ['src/**/*.{js,jsx,ts,tsx}'],
       // Enforce the task's coverage bar (see TASK.md — statements >= 80%).
       thresholds: {
         statements: 80,
