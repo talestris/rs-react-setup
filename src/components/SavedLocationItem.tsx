@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { fetchWeatherByCoords } from '../api/weatherApi';
+import { useLocationRefresh } from '../hooks/useLocationRefresh';
 import type { SavedLocation, WeatherData } from '../types/weather';
 import { ErrorMessage } from './ErrorMessage';
 import { Loader } from './Loader';
@@ -20,38 +19,7 @@ export function SavedLocationItem({
   onRefreshSuccess,
   onRefreshError,
 }: SavedLocationItemProps) {
-  useEffect(() => {
-    if (location.status !== 'loading') return;
-
-    const controller = new AbortController();
-
-    const refresh = async () => {
-      try {
-        const weather = await fetchWeatherByCoords(
-          location.latitude,
-          location.longitude,
-          location.units,
-          controller.signal,
-        );
-        onRefreshSuccess(location.id, weather);
-      } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
-        const message = err instanceof Error ? err.message : 'Failed to refresh weather';
-        onRefreshError(location.id, message);
-      }
-    };
-
-    void refresh();
-    return () => controller.abort();
-  }, [
-    location.id,
-    location.latitude,
-    location.longitude,
-    location.status,
-    location.units,
-    onRefreshError,
-    onRefreshSuccess,
-  ]);
+  useLocationRefresh(location, onRefreshSuccess, onRefreshError);
 
   return (
     <li>
