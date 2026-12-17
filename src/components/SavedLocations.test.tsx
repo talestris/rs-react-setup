@@ -27,7 +27,7 @@ describe('SavedLocations', () => {
       />,
     );
 
-    expect(screen.getByText('No saved locations yet.')).toBeInTheDocument();
+    expect(screen.getByText('No saved locations yet')).toBeInTheDocument();
   });
 
   it('renders list of saved locations', () => {
