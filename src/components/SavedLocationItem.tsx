@@ -26,16 +26,18 @@ export function SavedLocationItem({
       {location.status === 'loading' && <Loader message={`Updating ${location.name}...`} />}
       {location.status === 'error' && location.error && <ErrorMessage message={location.error} />}
       <WeatherCard location={location} />
-      <button
-        type="button"
-        onClick={() => onRefreshStart(location.id)}
-        disabled={location.status === 'loading'}
-      >
-        Refresh
-      </button>
-      <button type="button" onClick={() => onRemove(location.id)}>
-        Remove
-      </button>
+      <div className="saved-item_buttons">
+        <button
+          type="button"
+          onClick={() => onRefreshStart(location.id)}
+          disabled={location.status === 'loading'}
+        >
+          Refresh
+        </button>
+        <button type="button" onClick={() => onRemove(location.id)}>
+          Remove
+        </button>
+      </div>
     </li>
   );
 }

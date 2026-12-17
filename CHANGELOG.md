@@ -165,3 +165,10 @@
 - **Concepts explained:** Throw-on-render vs handler; boundary remounts children on reset (ErrorTrigger recovers); `refactor` vs `feat` commit.
 - **Result:** lint/build/26 tests green. **All 8 features implemented.**
 - **TODO:** CSS styles (plain CSS, no libraries); optional ErrorBoundary/new-code tests; PR + deploy link.
+
+## 2026-12-17 — Basic CSS styling
+
+- **Did:** Student added `src/style.css` (plain CSS: reset, system font, centered card layout, form/inputs/buttons, disabled state, alert color) and imported it.
+- **Decision & justification:** Plain CSS per task (no component libraries); free-form visual design.
+- **Result:** format/lint/build/26 tests green; CSS bundled.
+- **TODO:** Push + open PR into `functional-components` + add live deploy link; optional additional tests.

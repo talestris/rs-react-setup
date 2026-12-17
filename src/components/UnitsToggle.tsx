@@ -8,7 +8,9 @@ interface UnitsToggleProps {
 export default function UnitsToggle({ units, onChange }: UnitsToggleProps) {
   return (
     <div>
-      <label htmlFor="units">Units</label>
+      <label htmlFor="units" className="units">
+        Units
+      </label>
       <select id="units" value={units} onChange={(e) => onChange(e.target.value as Units)}>
         <option value="metric">Metric (°C)</option>
         <option value="imperial">Imperial (°F)</option>
