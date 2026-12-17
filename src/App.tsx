@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useReducer } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorMessage } from './components/ErrorMessage';
+import { ErrorTrigger } from './components/ErrorTrigger';
 import { Loader } from './components/Loader';
 import { WeatherCard } from './components/WeatherCard';
 import type { SavedLocation, WeatherData } from './types/weather';
@@ -8,6 +10,7 @@ import { useLocalStorage } from './hooks/useLocalStorage';
 import { SavedLocations } from './components/SavedLocations';
 import SearchBar from './components/SearchBar';
 import { locationsReducer } from './state/locationsReducer';
+import './style.css';
 
 const STORAGE_KEY = 'talestris_weather-dashboard';
 
@@ -40,21 +43,24 @@ export function App() {
   const isCurrentSaved = result ? locations.some((item) => item.id === result.id) : false;
 
   return (
-    <main>
-      <h1>Weather Dashboard</h1>
-      <SearchBar onSearch={search} />
-      {status === 'loading' && <Loader />}
-      {status === 'error' && error && <ErrorMessage message={error} />}
-      {status === 'success' && result && (
-        <WeatherCard location={result} onSave={handleSave} isSaved={isCurrentSaved} />
-      )}
-      <SavedLocations
-        locations={locations}
-        onRemove={handleRemove}
-        onRefreshStart={handleRefreshStart}
-        onRefreshSuccess={handleRefreshSuccess}
-        onRefreshError={handleRefreshError}
-      />
-    </main>
+    <ErrorBoundary>
+      <main>
+        <h1>Weather Dashboard</h1>
+        <SearchBar onSearch={search} />
+        {status === 'loading' && <Loader />}
+        {status === 'error' && error && <ErrorMessage message={error} />}
+        {status === 'success' && result && (
+          <WeatherCard location={result} onSave={handleSave} isSaved={isCurrentSaved} />
+        )}
+        <SavedLocations
+          locations={locations}
+          onRemove={handleRemove}
+          onRefreshStart={handleRefreshStart}
+          onRefreshSuccess={handleRefreshSuccess}
+          onRefreshError={handleRefreshError}
+        />
+        <ErrorTrigger />
+      </main>
+    </ErrorBoundary>
   );
 }

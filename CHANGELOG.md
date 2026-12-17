@@ -157,3 +157,11 @@
 - **Concepts explained:** `useReducer` lazy init (3rd arg); normalizing stale loading state; `useCallback` for stable effect-dep callbacks; custom-hook extraction (`useLocationSearch`).
 - **Result:** Build/lint pass (1 max-lines warning on `SavedLocationItem`); 26 tests pass; coverage ~78% (student prioritizing completion; tests for learning). Test pool set to vmThreads + fileParallelism:false for reliable Windows runs.
 - **TODO:** Extract refetch into `useLocationRefresh` hook (fix lint warning); ErrorBoundary + ErrorTrigger; tests for new code; PR + deploy link.
+
+## 2026-12-17 — Refetch hook extraction + ErrorBoundary (Feature 7 complete)
+
+- **Did:** Student extracted per-item refetch into `useLocationRefresh` (refactor; `SavedLocationItem` now 41 lines, lint warning gone). Implemented `ErrorBoundary` (class: `getDerivedStateFromError` → `hasError`, `componentDidCatch` → `console.error`, `role=alert` fallback + "Try again" reset) and `ErrorTrigger` (throw-on-render via state); wrapped `App` content.
+- **Decision & justification:** Implements the ErrorBoundary design decision (root wrap, fallback/recovery/logging/test-trigger). Refetch extraction per the custom-hook pattern.
+- **Concepts explained:** Throw-on-render vs handler; boundary remounts children on reset (ErrorTrigger recovers); `refactor` vs `feat` commit.
+- **Result:** lint/build/26 tests green. **All 8 features implemented.**
+- **TODO:** CSS styles (plain CSS, no libraries); optional ErrorBoundary/new-code tests; PR + deploy link.
