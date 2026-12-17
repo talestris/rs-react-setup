@@ -1,56 +1,60 @@
-import { useEffect, useState } from 'react';
-import { searchLocationWeather } from './api/weatherApi';
+import { useCallback, useEffect, useReducer } from 'react';
 import { ErrorMessage } from './components/ErrorMessage';
 import { Loader } from './components/Loader';
 import { WeatherCard } from './components/WeatherCard';
+import type { SavedLocation, WeatherData } from './types/weather';
+import { useLocationSearch } from './hooks/useLocationSearch';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { SavedLocations } from './components/SavedLocations';
 import SearchBar from './components/SearchBar';
-import type { SavedLocation, SearchRequest, Status, Units } from './types/weather';
+import { locationsReducer } from './state/locationsReducer';
+
+const STORAGE_KEY = 'talestris_weather-dashboard';
+
+function normalizeInitialLocation(items: SavedLocation[]): SavedLocation[] {
+  return items.map((item) => (item.status === 'loading' ? { ...item, status: 'idle' } : item));
+}
 
 export function App() {
-  const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
-  const [searchStatus, setSearchStatus] = useState<Status>('idle');
-  const [currentLocation, setCurrentLocation] = useState<SavedLocation | null>(null);
-  const [searchError, setSearchError] = useState<string | null>(null);
-
-  const handleSearch = (query: string, units: Units) => {
-    setSearchRequest((prev) => ({ query, units, requestId: (prev?.requestId ?? 0) + 1 }));
-  };
+  const { status, result, error, search } = useLocationSearch();
+  const [persisted, setPersisted] = useLocalStorage<SavedLocation[]>(STORAGE_KEY, []);
+  const [locations, dispatch] = useReducer(locationsReducer, persisted, normalizeInitialLocation);
 
   useEffect(() => {
-    if (!searchRequest) return;
-    const controller = new AbortController();
+    setPersisted(locations);
+  }, [locations, setPersisted]);
 
-    const loadWeather = async () => {
-      setSearchStatus('loading');
-      setSearchError(null);
+  const handleSave = (loc: SavedLocation) => dispatch({ type: 'ADD_LOCATION', payload: loc });
+  const handleRemove = (id: string) => dispatch({ type: 'REMOVE_LOCATION', payload: { id } });
+  const handleRefreshStart = (id: string) => dispatch({ type: 'FETCH_START', payload: { id } });
+  const handleRefreshSuccess = useCallback(
+    (id: string, weather: WeatherData) =>
+      dispatch({ type: 'FETCH_SUCCESS', payload: { id, weather } }),
+    [],
+  );
+  const handleRefreshError = useCallback(
+    (id: string, err: string) => dispatch({ type: 'FETCH_ERROR', payload: { id, error: err } }),
+    [],
+  );
 
-      try {
-        const location = await searchLocationWeather(
-          searchRequest.query,
-          searchRequest.units,
-          controller.signal,
-        );
-        setCurrentLocation(location);
-        setSearchStatus('success');
-      } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
-        setSearchError(err instanceof Error ? err.message : 'Failed to load weather');
-        setCurrentLocation(null);
-        setSearchStatus('error');
-      }
-    };
-
-    void loadWeather();
-    return () => controller.abort();
-  }, [searchRequest]);
+  const isCurrentSaved = result ? locations.some((item) => item.id === result.id) : false;
 
   return (
     <main>
       <h1>Weather Dashboard</h1>
-      <SearchBar onSearch={handleSearch} />
-      {searchStatus === 'loading' && <Loader />}
-      {searchStatus === 'error' && searchError && <ErrorMessage message={searchError} />}
-      {searchStatus === 'success' && currentLocation && <WeatherCard location={currentLocation} />}
+      <SearchBar onSearch={search} />
+      {status === 'loading' && <Loader />}
+      {status === 'error' && error && <ErrorMessage message={error} />}
+      {status === 'success' && result && (
+        <WeatherCard location={result} onSave={handleSave} isSaved={isCurrentSaved} />
+      )}
+      <SavedLocations
+        locations={locations}
+        onRemove={handleRemove}
+        onRefreshStart={handleRefreshStart}
+        onRefreshSuccess={handleRefreshSuccess}
+        onRefreshError={handleRefreshError}
+      />
     </main>
   );
 }

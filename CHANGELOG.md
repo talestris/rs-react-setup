@@ -130,3 +130,30 @@
 - **Decision & justification:** Implements the Vitest-mocks decision; behavior tests with mocked network (no real requests).
 - **Result:** 26 tests pass; coverage 98.76% statements / 100% lines / 100% functions / 87.27% branches — all thresholds met.
 - **TODO:** Remove unused `findByRole` import (lint error); commit + push. Then SavedLocations UI, `useLocalStorage`, refetch, ErrorBoundary.
+
+## 2026-12-17 — Persistence: custom useLocalStorage hook
+
+- **Did:** Decided to extract localStorage persistence into a reusable custom hook `useLocalStorage`.
+- **Options considered:** Inline persistence in `App` vs custom hook. Criteria: reusability, testability, keeping `App` clean. Reading: `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** Custom hook — «отдельный хук сохраняет App чистым, делает персистентность переиспользуемой и её будет легко покрыть изолированным тестом».
+- **Concepts explained:** Custom-hook extraction triggers (reusability/testability); integrating `useLocalStorage` with the `useReducer` collection.
+- **TODO:** Implement `useLocalStorage` + isolated test; integrate with `useReducer` collection; SavedLocations UI. ErrorBoundary design (fallback/recovery/logging/test-button) pending.
+
+## 2026-12-17 — ErrorBoundary design + useLocalStorage/useReducer integration
+
+- **Did:** Decided ErrorBoundary design and persistence integration. Student wrote `useLocalStorage` (generic, lazy init from localStorage, try/catch, auto-persist effect).
+- **Options considered:** ErrorBoundary placement (root content in App) + fallback/recovery/logging/test-trigger; useLocalStorage + useReducer integration. Reading: `docs/README.md` → Error Boundary; `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:**
+  - Integration: «источником правды в рантайме будет состояние locations из useReducer; useLocalStorage читает начальный массив при старте, а useEffect в App при каждом изменении locations синхронизирует его обратно».
+  - ErrorBoundary: wrap root content; `getDerivedStateFromError` → `hasError` → fallback "Something went wrong" (no tech details); "Try again" resets `hasError`; `console.error` in `componentDidCatch`; `ErrorTrigger` component throws on render after click.
+- **Concepts explained:** `getDerivedStateFromError` vs `componentDidCatch`; throw-on-render (not in handler) for boundary; hooks can't catch render errors → class component.
+- **TODO:** Implement SavedLocations + wire reducer/persistence/ErrorBoundary; `useLocalStorage` isolated test; ErrorTrigger + boundary test.
+
+## 2026-12-17 — Saved-locations collection wired (student-authored)
+
+- **Did:** Student wired the collection in `App`: `useReducer` + `useLocalStorage` init + persistence effect; `normalizeInitialLocation` (loading→idle on boot); Save/Remove/Refresh handlers; extracted search into `useLocationSearch`; built `SavedLocations` (list) + `SavedLocationItem` (per-item refetch effect with `AbortController`, per-location units).
+- **Options considered:** Implements the useReducer + useLocalStorage + AbortController decisions; source of truth = reducer state, localStorage = persistence mirror.
+- **Decision & justification:** Reducer is runtime source of truth; `useLocalStorage` reads initial value + `App` effect syncs back; per-item refetch via effect keyed on status.
+- **Concepts explained:** `useReducer` lazy init (3rd arg); normalizing stale loading state; `useCallback` for stable effect-dep callbacks; custom-hook extraction (`useLocationSearch`).
+- **Result:** Build/lint pass (1 max-lines warning on `SavedLocationItem`); 26 tests pass; coverage ~78% (student prioritizing completion; tests for learning). Test pool set to vmThreads + fileParallelism:false for reliable Windows runs.
+- **TODO:** Extract refetch into `useLocationRefresh` hook (fix lint warning); ErrorBoundary + ErrorTrigger; tests for new code; PR + deploy link.
